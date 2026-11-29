@@ -6500,6 +6500,7 @@ class FolderTreeManager {
 
             const childrenContainer = document.createElement("div");
             childrenContainer.className = "tree-children";
+            childrenContainer.style.setProperty("--tree-depth", depth);
 
             const regItem = {
                 handle: item.handle,

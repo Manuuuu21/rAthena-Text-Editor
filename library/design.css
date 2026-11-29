@@ -45,10 +45,12 @@
   --searchBtnBorder: #5f6368;
   --searchCounterColor: #9aa0a6;
   --searchShadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --treeGuideColor: rgba(255, 255, 255, 0.17);
 }
 
 :root[data-theme="light"] {
   --searchPageBorder: #dce1e6;
+  --treeGuideColor: rgba(0, 0, 0, 0.18);
 }
 
 html, body {
@@ -894,6 +896,7 @@ code {
 
 .tree-arrow {
   width: 14px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -934,10 +937,23 @@ code {
 
 .tree-children {
   display: none;
+  position: relative;
 }
 
 .tree-children.expanded {
   display: block;
+}
+
+.tree-children::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tree-depth, 0) * 14px + 13px);
+  width: 0;
+  border-left: 1px dotted var(--treeGuideColor);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .tree-empty, .tree-loading {
