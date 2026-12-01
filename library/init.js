@@ -492,6 +492,15 @@ function openDiff(index, tabId) {
     
     diffOldEditor.setValue(oldCode, -1);
     diffNewEditor.setValue(newCode, -1);
+
+    if (typeof EditorIndentation !== "undefined") {
+        const diffSample = newCode || oldCode;
+        const diffIndent = EditorIndentation.detectIndentation(diffSample, tab.name);
+        diffOldEditor.session.setUseSoftTabs(diffIndent.useSoftTabs);
+        diffOldEditor.session.setTabSize(diffIndent.tabSize);
+        diffNewEditor.session.setUseSoftTabs(diffIndent.useSoftTabs);
+        diffNewEditor.session.setTabSize(diffIndent.tabSize);
+    }
     
     const oldSession = diffOldEditor.getSession();
     const newSession = diffNewEditor.getSession();
@@ -776,6 +785,7 @@ function openExternalConflictModal(tab, diskContent, diskModified) {
                 target.lastModified = mod;
                 target.editor.setValue(content, -1);
                 target.editor.session.setUndoManager(new ace.UndoManager());
+                target.updateEditorIndentation(content);
                 try {
                     target.editor.moveCursorToPosition(cursor);
                     target.editor.session.setScrollTop(scrollTop);
@@ -1915,6 +1925,17 @@ class Tab {
         });
     }
 
+    updateEditorIndentation(explicitText) {
+        if (!this.editor) return;
+        if (typeof EditorIndentation !== "undefined" && typeof EditorIndentation.applyIndentation === "function") {
+            EditorIndentation.applyIndentation(this.editor, this.name, explicitText);
+            return;
+        }
+        const isYaml = /\.(?:yml|yaml)$/i.test((this.name || "").trim());
+        this.editor.getSession().setUseSoftTabs(isYaml);
+        this.editor.getSession().setTabSize(isYaml ? 2 : 4);
+    }
+
     updateEditorMode() {
         if (!this.editor) return;
         this.editor.tab = this;
@@ -1933,6 +1954,7 @@ class Tab {
         } else {
             this.editor.session.setMode("ace/mode/rathena");
         }
+        this.updateEditorIndentation();
         if (this.minimap) {
             this.minimap.colorCache = {};
             this.minimap.update(true);
@@ -1970,7 +1992,12 @@ class Tab {
         );
 
         this.editor.setShowPrintMargin(false); // Hide the vertical print margin line
-        this.editor.getSession().setUseSoftTabs(false);
+        this.updateEditorIndentation();
+        this.editor.on("paste", (e) => {
+            if (e && typeof e.text === "string" && e.text.includes("\n") && this.editor.getValue().trim() === "") {
+                this.updateEditorIndentation(e.text);
+            }
+        });
         
         // Disable Tab completion
         const Autocomplete = ace.require("ace/autocomplete").Autocomplete;
@@ -2112,6 +2139,7 @@ class Tab {
                         existingTab.lastModified = file.lastModified || Date.now();
                         existingTab.editor.setValue(contents, -1);
                         existingTab.editor.session.setUndoManager(new ace.UndoManager());
+                        existingTab.updateEditorIndentation(contents);
                         existingTab.updateTabIcon();
                         existingTab.updateTitle();
                         existingTab.saveCurrentCodeToHistory();
@@ -2561,6 +2589,7 @@ class Tab {
             // Update editor value
             this.editor.setValue(diskContent, -1);
             this.editor.session.setUndoManager(new ace.UndoManager());
+            this.updateEditorIndentation(diskContent);
             try {
                 this.editor.moveCursorToPosition(cursor);
                 this.editor.session.setScrollTop(scrollTop);
@@ -2736,6 +2765,7 @@ class Tab {
                         existingTab.lastModified = diskModified;
                         existingTab.editor.setValue(diskContent, -1);
                         existingTab.editor.session.setUndoManager(new ace.UndoManager());
+                        existingTab.updateEditorIndentation(diskContent);
                         existingTab.editor.scrollToLine(1, true, true);
                         existingTab.editor.gotoLine(1, 0, false);
                         existingTab.updateTabIcon();
@@ -5334,6 +5364,7 @@ const tabManager = {
         if (tab.editor && tabData.code !== undefined) {
             tab.editor.setValue(tabData.code, -1);
             tab.editor.clearSelection();
+            tab.updateEditorIndentation(tabData.code);
         }
         
         if (tab.elements && tab.elements.chatMessages && tabData.chatMessagesHTML) {
@@ -8027,6 +8058,7 @@ class FolderTreeManager {
                         existingTab.lastModified = diskModified;
                         existingTab.editor.setValue(contents, -1);
                         existingTab.editor.session.setUndoManager(new ace.UndoManager());
+                        existingTab.updateEditorIndentation(contents);
                         existingTab.updateTabIcon();
                         existingTab.updateTitle();
                         existingTab.saveCurrentCodeToHistory();

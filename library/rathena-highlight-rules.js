@@ -1023,6 +1023,14 @@ ace.define("ace/mode/rathena_yaml", ["require", "exports", "ace/lib/oop", "ace/m
     this.lineCommentStart = "#";
   };
   oop.inherits(Mode, TextMode);
+  (function () {
+    this.getNextLineIndent = function (state, line, tab) {
+      if (typeof EditorIndentation !== "undefined" && typeof EditorIndentation.getYamlNextLineIndent === "function") {
+        return EditorIndentation.getYamlNextLineIndent(line, tab);
+      }
+      return this.$getIndent(line);
+    };
+  }).call(Mode.prototype);
   exports.Mode = Mode;
 });
 
