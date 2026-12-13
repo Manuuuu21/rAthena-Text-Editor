@@ -22,6 +22,13 @@
         if (newLink) newLink.disabled = (savedUiTheme !== 'new');
       } catch (e) {}
     })();
+
+    // Disable the browser's native context menu everywhere in the app.
+    // Registered on window (bubble phase) so it runs last: the app's own custom
+    // menus (editor #contextMenu, folder #treeContextMenu) still receive the event.
+    window.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
   </script>
   <meta name="description" content="A powerful rAthena script and source text editor with syntax highlighting, diff comparison, and workspace folder management.">
   <meta property="og:title" content="Remix V2 Remix: rathena text editor">
