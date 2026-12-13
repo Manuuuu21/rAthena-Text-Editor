@@ -119,8 +119,8 @@ function getEditorFileName(editor, explicitFileName) {
     const RE_NON_NEG_INT = /^\d+$/;
     const RE_POS_INT = /^[1-9]\d*$/;
     const RE_MAP_NAME = /^[A-Za-z0-9_@.-]+$/;
-    const RE_SPRITE = /^(?:-1|\d+|[A-Za-z0-9_]+)$/;
-    const RE_ITEM_ID = /^(?:[1-9]\d*|[A-Za-z_][A-Za-z0-9_]*)$/;
+    const RE_SPRITE = /^(?:-1|-|\d+|0x[0-9a-fA-F]+|[A-Za-z0-9_]+)$/;
+    const RE_ITEM_ID = /^(?:[1-9]\d*|0x[0-9a-fA-F]+|[A-Za-z_][A-Za-z0-9_]*)$/;
     const RE_POINT_VAR = /^(?:##|#|@)?[A-Za-z_][A-Za-z0-9_]*$/;
     const RE_DISCOUNT_FLAG = /^(?:yes|no|0|1)$/i;
     const RE_SHOP_DISCOUNT = /^(?:yes|no)$/i;
@@ -657,7 +657,8 @@ function getEditorFileName(editor, explicitFileName) {
     }
 
     function validateShopData(shopType, rawData, row, annotations) {
-        const data = (rawData || "").trim();
+        // rAthena's C++ sscanf/strtol parser ignores a trailing ';' at the end of a shop line
+        const data = (rawData || "").trim().replace(/;+$/, "").trim();
         if (!data) {
             annotations.push({
                 row,
@@ -676,15 +677,6 @@ function getEditorFileName(editor, explicitFileName) {
             });
             return;
         }
-        if (/\s/.test(data)) {
-            annotations.push({
-                row,
-                column: 0,
-                text: `rAthena Error: Spaces are not allowed inside '${shopType}' data (column 4).`,
-                type: "error"
-            });
-            return;
-        }
         if (data.endsWith(",")) {
             annotations.push({
                 row,
@@ -695,7 +687,7 @@ function getEditorFileName(editor, explicitFileName) {
             return;
         }
 
-        const parts = data.split(",");
+        const parts = data.split(",").map(p => p.trim());
         if (parts.some(p => p === "")) {
             annotations.push({
                 row,
@@ -711,7 +703,7 @@ function getEditorFileName(editor, explicitFileName) {
             annotations.push({
                 row,
                 column: 0,
-                text: `rAthena Error: Invalid sprite ID '${parts[0]}' in '${shopType}'. Expected sprite constant, positive number, or '-1'.`,
+                text: `rAthena Error: Invalid sprite ID '${parts[0]}' in '${shopType}'. Expected sprite constant, positive number, '-1', or '-'.`,
                 type: "error"
             });
             return;
@@ -729,7 +721,7 @@ function getEditorFileName(editor, explicitFileName) {
                 });
                 return;
             }
-            const costParts = parts[1].split(":");
+            const costParts = parts[1].split(":").map(p => p.trim());
             if (costParts.length > 2) {
                 annotations.push({
                     row,
@@ -768,7 +760,7 @@ function getEditorFileName(editor, explicitFileName) {
                 });
                 return;
             }
-            const costParts = parts[1].split(":");
+            const costParts = parts[1].split(":").map(p => p.trim());
             if (costParts.length > 2) {
                 annotations.push({
                     row,
@@ -837,7 +829,7 @@ function getEditorFileName(editor, explicitFileName) {
         // Validate every item entry
         for (let idx = itemStartIdx; idx < parts.length; idx++) {
             const entry = parts[idx];
-            const fields = entry.split(":");
+            const fields = entry.split(":").map(p => p.trim());
 
             if (shopType === "marketshop") {
                 if (fields.length !== 3) {
@@ -884,7 +876,7 @@ function getEditorFileName(editor, explicitFileName) {
                         return;
                     }
                 } else {
-                    // cashshop, itemshop, pointshop disallow -1
+                    // Per rathena_documentation.js: cashshop, itemshop, pointshop do not support -1 default buy price
                     if (priceStr === "-1") {
                         annotations.push({
                             row,
@@ -909,7 +901,7 @@ function getEditorFileName(editor, explicitFileName) {
     }
 
     function validateWarpData(warpType, rawData, row, annotations) {
-        const data = (rawData || "").trim();
+        const data = (rawData || "").trim().replace(/;+$/, "").trim();
         if (!data) {
             annotations.push({
                 row,
@@ -923,12 +915,8 @@ function getEditorFileName(editor, explicitFileName) {
             annotations.push({ row, column: 0, text: `rAthena Error: '${warpType}' NPC cannot contain a '{ ... }' script body.`, type: "error" });
             return;
         }
-        if (/\s/.test(data)) {
-            annotations.push({ row, column: 0, text: `rAthena Error: Spaces are not allowed in '${warpType}' parameters ('${data}').`, type: "error" });
-            return;
-        }
 
-        const parts = data.split(",");
+        const parts = data.split(",").map(p => p.trim());
         if (parts.length !== 5) {
             annotations.push({
                 row,
@@ -984,7 +972,7 @@ function getEditorFileName(editor, explicitFileName) {
             });
         }
 
-        const data = (rawData || "").trim();
+        const data = (rawData || "").trim().replace(/;+$/, "").trim();
         if (!data) {
             annotations.push({
                 row,
@@ -1070,7 +1058,7 @@ function getEditorFileName(editor, explicitFileName) {
             });
         }
 
-        const data = (rawData || "").trim();
+        const data = (rawData || "").trim().replace(/;+$/, "").trim();
         if (!data) {
             annotations.push({
                 row,
@@ -1089,15 +1077,6 @@ function getEditorFileName(editor, explicitFileName) {
             });
             return;
         }
-        if (/\s/.test(data)) {
-            annotations.push({
-                row,
-                column: 0,
-                text: `rAthena Error: Spaces are not allowed in column 4 of 'duplicate(${sourceLabel})'.`,
-                type: "error"
-            });
-            return;
-        }
         if (data.endsWith(",")) {
             annotations.push({
                 row,
@@ -1108,7 +1087,7 @@ function getEditorFileName(editor, explicitFileName) {
             return;
         }
 
-        const parts = data.split(",");
+        const parts = data.split(",").map(p => p.trim());
         if (parts.length === 1) {
             if (!isValidSprite(parts[0])) {
                 annotations.push({
@@ -1191,7 +1170,7 @@ function getEditorFileName(editor, explicitFileName) {
             annotations.push({
                 row,
                 column: 0,
-                text: "rAthena Error: Missing sprite ID before '{'. Expected: <sprite>,{ (or '-1,{' for floating NPCs).",
+                text: "rAthena Error: Missing sprite ID before '{'. Expected: <sprite>,{ (or '-1,{' / '-,{' for floating NPCs).",
                 type: "error"
             });
             return braceIdx;
@@ -1218,23 +1197,22 @@ function getEditorFileName(editor, explicitFileName) {
             return braceIdx;
         }
 
-        if (/\s/.test(metaStr)) {
+        const parts = metaStr.split(",").map(p => p.trim());
+        if (parts.some(p => p === "")) {
             annotations.push({
                 row,
                 column: 0,
-                text: `rAthena Error: Spaces are not allowed in sprite/trigger parameters ('${metaStr}').`,
+                text: `rAthena Error: Empty parameter in script header ('${metaStr}'). Expected: <sprite>,{ or <sprite>,<triggerX>,<triggerY>,{`,
                 type: "error"
             });
             return braceIdx;
         }
-
-        const parts = metaStr.split(",");
         if (parts.length === 1) {
             if (!isValidSprite(parts[0])) {
                 annotations.push({
                     row,
                     column: 0,
-                    text: `rAthena Error: Invalid sprite ID '${parts[0]}' in script header. Expected sprite constant, positive number, or '-1'.`,
+                    text: `rAthena Error: Invalid sprite ID '${parts[0]}' in script header. Expected sprite constant, positive number, '-1', or '-'.`,
                     type: "error"
                 });
             }
@@ -1497,7 +1475,7 @@ function getEditorFileName(editor, explicitFileName) {
             } else if (baseType === "barter") {
                 validateMapXYDirLocation(w1, row, annotations, true, "barter");
                 validateNpcName(w3, row, annotations, seenNpcNames, "barter");
-                const barterData = w4.trim();
+                const barterData = w4.trim().replace(/;+$/, "").trim();
                 if (!barterData || /\s/.test(barterData) || !isValidSprite(barterData)) {
                     annotations.push({
                         row,
