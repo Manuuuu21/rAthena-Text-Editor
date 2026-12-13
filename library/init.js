@@ -2,6 +2,37 @@ let currentTheme = "ace/theme/monokai";
 document.documentElement.setAttribute('data-theme', 'dark');
 document.documentElement.classList.add('dark');
 
+let uiTheme = (function () {
+  try {
+    return localStorage.getItem("uiTheme") === "legacy" ? "legacy" : "new";
+  } catch (e) {
+    return "new";
+  }
+})();
+document.documentElement.setAttribute('data-ui-theme', uiTheme);
+
+const UI_ICONS = {
+  tabClose: '<svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  tabDirty: '<svg class="ui-icon" width="8" height="8" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/></svg>',
+  chevronDown: '<svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+  chevronRight: '<svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+  trash: '<svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>',
+  send: '<svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+  bot: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>',
+  historyRestore: '<svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+  refresh: '<svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
+  globe: '<svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  folderClosed: '<svg class="file-icon-svg ui-icon-folder" width="15" height="15" viewBox="0 0 24 24" fill="rgba(226, 168, 50, 0.22)" stroke="#e2a832" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
+  folderOpen: '<svg class="file-icon-svg ui-icon-folder" width="15" height="15" viewBox="0 0 24 24" fill="rgba(226, 168, 50, 0.24)" stroke="#e2a832" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>',
+  fileTxt: '<svg class="file-icon-svg" width="14" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>',
+  fileConf: '<svg class="file-icon-svg" width="14" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+  fileYaml: '<svg class="file-icon-svg" width="14" height="15" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="11" y1="17" x2="16" y2="17"/></svg>',
+  fileLua: '<svg class="file-icon-svg" width="14" height="15" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+  fileJson: '<svg class="file-icon-svg" width="14" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>',
+  fileMd: '<svg class="file-icon-svg" width="14" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 16v-4l2 2 2-2v4"/><path d="M15 14h2"/></svg>',
+  fileDefault: '<svg class="file-icon-svg" width="14" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>'
+};
+
 function normalizeCode(str) {
   if (typeof str !== 'string') return '';
   return str.replace(/^\uFEFF/, '').replace(/\r\n|\r/g, '\n').trimEnd();
@@ -231,7 +262,7 @@ function updateStatusBarEncoding(tab) {
     statusBarElem.appendChild(encBadge);
   }
   const enc = (tab && tab.encoding) ? tab.encoding : "windows-1252";
-  encBadge.innerHTML = `<span>${getEncodingLabel(enc)}</span> ▾`;
+  encBadge.innerHTML = `<span>${getEncodingLabel(enc)}</span> ${UI_ICONS.chevronDown}`;
 }
 
 function openMojibakeModal() {
@@ -273,125 +304,219 @@ function handleKoreanLiveInput(val) {
 }
 
 
-function toggleTheme() {
-  const root = document.documentElement;
-  const isLight = currentTheme === "ace/theme/github_light_default";
+const LEGACY_DARK_THEME_VARS = {
+  '--tabBarBg': '#2e2e2e',
+  '--toolbarBg': '#3e3e3e',
+  '--textColor': '#ddd',
+  '--activeTabColor': '#fff',
+  '--tabCloseColor': '#bbb',
+  '--darkmodeColor': '#686868',
+  '--tooltipBg': '#1e1e1e',
+  '--tooltipColor': '#d4d4d4',
+  '--tooltipBorder': '#454545',
+  '--tooltipHeaderColor': '#66d9ef',
+  '--tooltipDivider': '#444',
+  '--diffAddedBg': '#1e3a1e',
+  '--diffAddedColor': '#a3d9a3',
+  '--diffAddedHighlightBg': 'rgba(46, 160, 67, 0.5)',
+  '--diffRemovedBg': '#4a1e1e',
+  '--diffRemovedColor': '#e6a3a3',
+  '--diffRemovedHighlightBg': '#7a3232',
+  '--scrollbarTrack': '#252525',
+  '--scrollbarThumb': '#666',
+  '--scrollbarThumbHover': '#555',
+  '--btnBg': '#444',
+  '--btnText': '#fff',
+  '--closeBtnColor': '#bbb',
+  '--searchBg': '#202124',
+  '--searchColor': '#e8eaed',
+  '--searchBorder': '#3c4043',
+  '--searchFieldBg': '#2d3035',
+  '--searchFieldBorder': '#5f6368',
+  '--searchFieldColor': '#f1f3f4',
+  '--searchBtnBg': '#3c4043',
+  '--searchBtnHoverBg': '#4f5358',
+  '--searchBtnColor': '#e8eaed',
+  '--searchBtnBorder': '#5f6368',
+  '--searchCounterColor': '#9aa0a6',
+  '--searchShadow': '0 8px 24px rgba(0, 0, 0, 0.55)',
+  '--syntaxString': '#e6db74',
+  '--syntaxComment': '#75715e',
+  '--syntaxNumber': '#ae81ff',
+  '--syntaxKeyword': '#f92672',
+  '--syntaxFunction': '#66d9ef',
+  '--syntaxVariable': '#a6e22e',
+  '--syntaxConstant': '#fd971f',
+  '--minimapBg': '#1e1e1e',
+  '--minimapBorder': '#2d2d2d',
+  '--minimapSliderBg': 'rgba(255, 255, 255, 0.08)',
+  '--minimapSliderHoverBg': 'rgba(255, 255, 255, 0.15)',
+  '--minimapSliderActiveBg': 'rgba(255, 255, 255, 0.22)',
+  '--minimapSliderBorder': 'rgba(255, 255, 255, 0.25)',
+  '--sidebarResizerBg': '#252525',
+  '--sidebarResizerBorder': 'rgba(255, 255, 255, 0.08)',
+  '--sidebarResizerHoverBg': '#3b82f6'
+};
 
-  currentTheme = isLight ? "ace/theme/monokai" : "ace/theme/github_light_default";
-  
-    if (isLight) {
-    // Switching to DARK
-    root.setAttribute('data-theme', 'dark');
-    root.classList.add('dark');
-    root.style.setProperty('--tabBarBg', '#2e2e2e');
-    root.style.setProperty('--toolbarBg', '#3e3e3e');
-    root.style.setProperty('--textColor', '#ddd');
-    root.style.setProperty('--activeTabColor', '#fff');
-    root.style.setProperty('--tabCloseColor', '#bbb');
-    root.style.setProperty('--darkmodeColor', '#686868');
-    root.style.setProperty('--tooltipBg', '#1e1e1e');
-    root.style.setProperty('--tooltipColor', '#d4d4d4');
-    root.style.setProperty('--tooltipBorder', '#454545');
-    root.style.setProperty('--tooltipHeaderColor', '#66d9ef');
-    root.style.setProperty('--tooltipDivider', '#444');
-    root.style.setProperty('--diffAddedBg', '#1e3a1e');
-    root.style.setProperty('--diffAddedColor', '#a3d9a3');
-    root.style.setProperty('--diffAddedHighlightBg', 'rgba(46, 160, 67, 0.5)');
-    root.style.setProperty('--diffRemovedBg', '#4a1e1e');
-    root.style.setProperty('--diffRemovedColor', '#e6a3a3');
-    root.style.setProperty('--diffRemovedHighlightBg', '#7a3232');
-    root.style.setProperty('--scrollbarTrack', '#252525');
-    root.style.setProperty('--scrollbarThumb', '#666');
-    root.style.setProperty('--scrollbarThumbHover', '#555');
-    root.style.setProperty('--btnBg', '#444');
-    root.style.setProperty('--btnText', '#fff');
-    root.style.setProperty('--closeBtnColor', '#bbb');
-    root.style.setProperty('--searchBg', '#202124');
-    root.style.setProperty('--searchColor', '#e8eaed');
-    root.style.setProperty('--searchBorder', '#3c4043');
-    root.style.setProperty('--searchFieldBg', '#2d3035');
-    root.style.setProperty('--searchFieldBorder', '#5f6368');
-    root.style.setProperty('--searchFieldColor', '#f1f3f4');
-    root.style.setProperty('--searchBtnBg', '#3c4043');
-    root.style.setProperty('--searchBtnHoverBg', '#4f5358');
-    root.style.setProperty('--searchBtnColor', '#e8eaed');
-    root.style.setProperty('--searchBtnBorder', '#5f6368');
-    root.style.setProperty('--searchCounterColor', '#9aa0a6');
-    root.style.setProperty('--searchShadow', '0 8px 24px rgba(0, 0, 0, 0.55)');
-    
-    // rAthena Syntax Highlighting for Dark Mode
-    root.style.setProperty('--syntaxString', '#e6db74');
-    root.style.setProperty('--syntaxComment', '#75715e');
-    root.style.setProperty('--syntaxNumber', '#ae81ff');
-    root.style.setProperty('--syntaxKeyword', '#f92672');
-    root.style.setProperty('--syntaxFunction', '#66d9ef');
-    root.style.setProperty('--syntaxVariable', '#a6e22e');
-    root.style.setProperty('--syntaxConstant', '#fd971f');
-    root.style.setProperty('--minimapBg', '#1e1e1e');
-    root.style.setProperty('--minimapBorder', '#2d2d2d');
-    root.style.setProperty('--minimapSliderBg', 'rgba(255, 255, 255, 0.08)');
-    root.style.setProperty('--minimapSliderHoverBg', 'rgba(255, 255, 255, 0.15)');
-    root.style.setProperty('--minimapSliderActiveBg', 'rgba(255, 255, 255, 0.22)');
-    root.style.setProperty('--minimapSliderBorder', 'rgba(255, 255, 255, 0.25)');
-    root.style.setProperty('--sidebarResizerBg', '#252525');
-    root.style.setProperty('--sidebarResizerBorder', 'rgba(255, 255, 255, 0.08)');
-    root.style.setProperty('--sidebarResizerHoverBg', '#3b82f6');
-  } else {
-    // Switching to LIGHT
+const LEGACY_LIGHT_THEME_VARS = {
+  '--tabBarBg': '#d8ccc6',
+  '--toolbarBg': '#f8f1ef',
+  '--textColor': '#333',
+  '--activeTabColor': '#000',
+  '--tabCloseColor': '#777',
+  '--darkmodeColor': '#d9d9d9',
+  '--tooltipBg': '#fff',
+  '--tooltipColor': '#333',
+  '--tooltipBorder': '#ccc',
+  '--tooltipHeaderColor': '#0056b3',
+  '--tooltipDivider': '#eee',
+  '--diffAddedBg': '#e6ffec',
+  '--diffAddedColor': '#155724',
+  '--diffAddedHighlightBg': '#68ffa0',
+  '--diffRemovedBg': '#ffebe9',
+  '--diffRemovedColor': '#721c24',
+  '--diffRemovedHighlightBg': '#ffc5c2',
+  '--scrollbarTrack': '#f1f1f1',
+  '--scrollbarThumb': '#888',
+  '--scrollbarThumbHover': '#555',
+  '--btnBg': '#e9ecef',
+  '--btnText': '#333',
+  '--closeBtnColor': '#777',
+  '--searchBg': '#f8f1ef',
+  '--searchColor': '#24292f',
+  '--searchBorder': '#d0d7de',
+  '--searchFieldBg': '#ffffff',
+  '--searchFieldBorder': '#d0d7de',
+  '--searchFieldColor': '#24292f',
+  '--searchBtnBg': '#eaeef2',
+  '--searchBtnHoverBg': '#d0d7de',
+  '--searchBtnColor': '#24292f',
+  '--searchBtnBorder': '#d0d7de',
+  '--searchCounterColor': '#57606a',
+  '--searchShadow': '0 8px 24px rgba(0, 0, 0, 0.12)',
+  '--syntaxString': '#032f62',
+  '--syntaxComment': '#6a737d',
+  '--syntaxNumber': '#005cc5',
+  '--syntaxKeyword': '#d73a49',
+  '--syntaxFunction': '#6f42c1',
+  '--syntaxVariable': '#e36209',
+  '--syntaxConstant': '#b07d00',
+  '--minimapBg': '#f6f8fa',
+  '--minimapBorder': '#e1e4e8',
+  '--minimapSliderBg': 'rgba(0, 0, 0, 0.07)',
+  '--minimapSliderHoverBg': 'rgba(0, 0, 0, 0.13)',
+  '--minimapSliderActiveBg': 'rgba(0, 0, 0, 0.18)',
+  '--minimapSliderBorder': 'rgba(0, 0, 0, 0.22)',
+  '--sidebarResizerBg': '#d0c4bd',
+  '--sidebarResizerBorder': 'rgba(0, 0, 0, 0.12)',
+  '--sidebarResizerHoverBg': '#3b82f6'
+};
+
+function applyColorModeVariables(isLightMode) {
+  const root = document.documentElement;
+  if (isLightMode) {
     root.setAttribute('data-theme', 'light');
     root.classList.remove('dark');
-    root.style.setProperty('--tabBarBg', '#d8ccc6');
-    root.style.setProperty('--toolbarBg', '#f8f1ef');
-    root.style.setProperty('--textColor', '#333');
-    root.style.setProperty('--activeTabColor', '#000');
-    root.style.setProperty('--tabCloseColor', '#777');
-    root.style.setProperty('--darkmodeColor', '#d9d9d9');
-    root.style.setProperty('--tooltipBg', '#fff');
-    root.style.setProperty('--tooltipColor', '#333');
-    root.style.setProperty('--tooltipBorder', '#ccc');
-    root.style.setProperty('--tooltipHeaderColor', '#0056b3');
-    root.style.setProperty('--tooltipDivider', '#eee');
-    root.style.setProperty('--diffAddedBg', '#e6ffec');
-    root.style.setProperty('--diffAddedColor', '#155724');
-    root.style.setProperty('--diffAddedHighlightBg', '#68ffa0');
-    root.style.setProperty('--diffRemovedBg', '#ffebe9');
-    root.style.setProperty('--diffRemovedColor', '#721c24');
-    root.style.setProperty('--diffRemovedHighlightBg', '#ffc5c2');
-    root.style.setProperty('--scrollbarTrack', '#f1f1f1');
-    root.style.setProperty('--scrollbarThumb', '#888');
-    root.style.setProperty('--scrollbarThumbHover', '#555');
-    root.style.setProperty('--searchBg', '#f8f1ef');
-    root.style.setProperty('--searchColor', '#24292f');
-    root.style.setProperty('--searchBorder', '#d0d7de');
-    root.style.setProperty('--searchFieldBg', '#ffffff');
-    root.style.setProperty('--searchFieldBorder', '#d0d7de');
-    root.style.setProperty('--searchFieldColor', '#24292f');
-    root.style.setProperty('--searchBtnBg', '#eaeef2');
-    root.style.setProperty('--searchBtnHoverBg', '#d0d7de');
-    root.style.setProperty('--searchBtnColor', '#24292f');
-    root.style.setProperty('--searchBtnBorder', '#d0d7de');
-    root.style.setProperty('--searchCounterColor', '#57606a');
-    root.style.setProperty('--searchShadow', '0 8px 24px rgba(0, 0, 0, 0.12)');
-    
-    // rAthena Syntax Highlighting for Light Mode
-    root.style.setProperty('--syntaxString', '#032f62');
-    root.style.setProperty('--syntaxComment', '#6a737d');
-    root.style.setProperty('--syntaxNumber', '#005cc5');
-    root.style.setProperty('--syntaxKeyword', '#d73a49');
-    root.style.setProperty('--syntaxFunction', '#6f42c1');
-    root.style.setProperty('--syntaxVariable', '#e36209');
-    root.style.setProperty('--syntaxConstant', '#b07d00');
-    root.style.setProperty('--minimapBg', '#f6f8fa');
-    root.style.setProperty('--minimapBorder', '#e1e4e8');
-    root.style.setProperty('--minimapSliderBg', 'rgba(0, 0, 0, 0.07)');
-    root.style.setProperty('--minimapSliderHoverBg', 'rgba(0, 0, 0, 0.13)');
-    root.style.setProperty('--minimapSliderActiveBg', 'rgba(0, 0, 0, 0.18)');
-    root.style.setProperty('--minimapSliderBorder', 'rgba(0, 0, 0, 0.22)');
-    root.style.setProperty('--sidebarResizerBg', '#d0c4bd');
-    root.style.setProperty('--sidebarResizerBorder', 'rgba(0, 0, 0, 0.12)');
-    root.style.setProperty('--sidebarResizerHoverBg', '#3b82f6');
+  } else {
+    root.setAttribute('data-theme', 'dark');
+    root.classList.add('dark');
   }
-  
+
+  if (uiTheme === 'legacy') {
+    const vars = isLightMode ? LEGACY_LIGHT_THEME_VARS : LEGACY_DARK_THEME_VARS;
+    Object.keys(vars).forEach(prop => {
+      root.style.setProperty(prop, vars[prop]);
+    });
+  } else {
+    Object.keys(LEGACY_DARK_THEME_VARS).forEach(prop => {
+      root.style.removeProperty(prop);
+    });
+  }
+}
+
+let uiThemeSwitchSeq = 0;
+
+function refreshEditorsForUiTheme() {
+  if (typeof tabManager !== 'undefined' && Array.isArray(tabManager.tabs)) {
+    tabManager.tabs.forEach(tab => {
+      if (tab.editor) {
+        tab.editor.resize();
+      }
+      if (tab.minimap) {
+        tab.minimap.colorCache = {};
+        tab.minimap.update(true);
+      }
+    });
+    if (typeof tabManager.updateTabCompression === 'function') {
+      tabManager.updateTabCompression();
+    }
+  }
+  if (typeof diffOldEditor !== 'undefined' && diffOldEditor) diffOldEditor.resize();
+  if (typeof diffNewEditor !== 'undefined' && diffNewEditor) diffNewEditor.resize();
+}
+
+function applyUiTheme(theme, showNotification = false) {
+  const normalized = (theme === 'legacy') ? 'legacy' : 'new';
+  uiTheme = normalized;
+  try {
+    localStorage.setItem('uiTheme', normalized);
+  } catch (e) {}
+
+  document.documentElement.setAttribute('data-ui-theme', normalized);
+
+  const selectElem = document.getElementById('selectUiTheme');
+  if (selectElem && selectElem.value !== normalized) {
+    selectElem.value = normalized;
+  }
+
+  const legacyLink = document.getElementById('legacyThemeStylesheet');
+  const newLink = document.getElementById('newThemeStylesheet');
+  const targetLink = (normalized === 'legacy') ? legacyLink : newLink;
+  const otherLink = (normalized === 'legacy') ? newLink : legacyLink;
+
+  const isLightMode = currentTheme === "ace/theme/github_light_default";
+  applyColorModeVariables(isLightMode);
+
+  const seq = ++uiThemeSwitchSeq;
+  const finalizeSwitch = () => {
+    if (seq !== uiThemeSwitchSeq) return;
+    if (otherLink) otherLink.disabled = true;
+    requestAnimationFrame(() => {
+      refreshEditorsForUiTheme();
+    });
+  };
+
+  if (targetLink) {
+    const wasDisabled = targetLink.disabled;
+    targetLink.disabled = false;
+    if (wasDisabled && !targetLink.sheet) {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        finalizeSwitch();
+      };
+      targetLink.addEventListener('load', done, { once: true });
+      targetLink.addEventListener('error', done, { once: true });
+      setTimeout(done, 1500);
+    } else {
+      finalizeSwitch();
+    }
+  } else {
+    finalizeSwitch();
+  }
+
+  if (showNotification && typeof showSnackbar === 'function') {
+    showSnackbar(`Theme changed to ${normalized === 'legacy' ? 'Legacy' : 'New theme'}.`);
+  }
+}
+
+function toggleTheme() {
+  const isLight = currentTheme === "ace/theme/github_light_default";
+  currentTheme = isLight ? "ace/theme/monokai" : "ace/theme/github_light_default";
+
+  applyColorModeVariables(!isLight);
+
   tabManager.tabs.forEach(tab => {
     if (tab.editor) {
       tab.editor.setTheme(currentTheme);
@@ -638,7 +763,7 @@ function restoreFromDiff(index, restoreTo = 'new', tabId) {
     showSnackbar(`Restored to savepoint (${restoreTo}).`);
     
     const timeString = timestamp ? new Date(timestamp).toLocaleString() : "Unknown time";
-    tab.addMessage(`🏴 Restored code from the Time: ${timeString}`, 'restored');
+    tab.addMessage(`Restored code from the Time: ${timeString}`, 'restored');
     
     window.historyModal?.close(false);
     closeDiffModal();
@@ -680,6 +805,10 @@ function openModal() {
   const toggleTreeDblElem = document.getElementById('toggleTreeDoubleClick');
   if (toggleTreeDblElem && typeof treeDoubleClickOpen !== 'undefined') {
     toggleTreeDblElem.checked = treeDoubleClickOpen;
+  }
+  const selectUiThemeElem = document.getElementById('selectUiTheme');
+  if (selectUiThemeElem && typeof uiTheme !== 'undefined') {
+    selectUiThemeElem.value = uiTheme;
   }
   document.getElementById('modalOverlay').style.display = 'flex';
 }
@@ -750,7 +879,14 @@ function openExternalConflictModal(tab, diskContent, diskModified) {
     const modal = document.getElementById('externalConflictModal');
     if (!modal) return;
     const header = document.getElementById('externalConflictHeader');
-    if (header) header.textContent = `⚠️ External File Change: "${tab.name}"`;
+    if (header) {
+        const titleSpan = header.querySelector('span');
+        if (titleSpan) {
+            titleSpan.textContent = `External File Change: "${tab.name}"`;
+        } else {
+            header.textContent = `External File Change: "${tab.name}"`;
+        }
+    }
     const msg = document.getElementById('externalConflictMessage');
     if (msg) {
         msg.innerHTML = `<strong>"${tab.name}"</strong> was modified externally on disk (e.g. by Notepad or another tool).<br/><br/>You also have unsaved edits in this editor. What would you like to do?`;
@@ -878,6 +1014,14 @@ if (toggleTreeDblElem) {
     } else {
       showSnackbar("Double click to open file disabled.");
     }
+  });
+}
+
+const selectUiThemeElem = document.getElementById("selectUiTheme");
+if (selectUiThemeElem) {
+  selectUiThemeElem.value = uiTheme;
+  selectUiThemeElem.addEventListener("change", function () {
+    applyUiTheme(this.value, true);
   });
 }
 
@@ -1876,11 +2020,11 @@ class Tab {
                             <option value="gemini-flash-lite-latest" selected>gemini-flash-lite-latest</option>
                             <option value="gemini-flash-latest">gemini-flash-latest</option>
                         </select>
-                        <button id="clear-chat-${this.id}" class="clear-chat-btn" title="Clear chat messages" style="background:none;border:none;cursor:pointer;">🗑️</button>
+                        <button id="clear-chat-${this.id}" class="clear-chat-btn" title="Clear chat messages" aria-label="Clear chat messages" style="background:none;border:none;cursor:pointer;">${UI_ICONS.trash}</button>
                     </div>
                     <div class="chat-input-area">
                         <textarea id="chat-input-${this.id}" class="chat-input" placeholder="Type your message..."></textarea>
-                        <button id="send-button-${this.id}" class="send-button">➜</button>
+                        <button id="send-button-${this.id}" class="send-button" aria-label="Send message">${UI_ICONS.send}</button>
                     </div>
                 </div>
             </div>
@@ -2366,7 +2510,7 @@ class Tab {
         if (btn) {
             const closeIcon = btn.querySelector('.tab-close');
             if (closeIcon) {
-                closeIcon.textContent = dirty ? '●' : '✖';
+                closeIcon.innerHTML = dirty ? UI_ICONS.tabDirty : UI_ICONS.tabClose;
                 closeIcon.classList.toggle('dirty', dirty);
             }
         }
@@ -3121,7 +3265,7 @@ class Tab {
             clearInterval(timer);
             let combined = '';
             if (thinking) {
-                combined += `<p class="ai_thought_textDesign" onclick="toggleThinking(this)">🤖 Thought in ${this.timerCounterForGlobal} seconds <span class="toggle-arrow" style="display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; transition: transform 0.2s ease; margin-left: 4px; pointer-events: none;"><svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none; display: block;"><polyline points="9 18 15 12 9 6"></polyline></svg></span></p>\n<div class="ai_thinking" style="display: none;">\n<thinking>\n${thinking}\n</thinking>\n<p style="color:gray;margin-top:6px;">Done</p>\n</div><br/>`;
+                combined += `<p class="ai_thought_textDesign" onclick="toggleThinking(this)">${UI_ICONS.bot} Thought in ${this.timerCounterForGlobal} seconds <span class="toggle-arrow" style="display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; transition: transform 0.2s ease; margin-left: 4px; pointer-events: none;"><svg viewBox="0 0 24 24" width="10" height="10" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none; display: block;"><polyline points="9 18 15 12 9 6"></polyline></svg></span></p>\n<div class="ai_thinking" style="display: none;">\n<thinking>\n${thinking}\n</thinking>\n<p style="color:gray;margin-top:6px;">Done</p>\n</div><br/>`;
             }
             combined += chatDisplayMessageValue;
             this.addMessage(combined, 'ai');
@@ -3148,8 +3292,11 @@ class Tab {
 
         this.updateMessageVisibility(false);
 
-        if (sender === 'ai' || sender === 'restored') {
+        if (sender === 'ai') {
             this.typeWriterEffect(bubble, text);
+        } else if (sender === 'restored') {
+            bubble.innerHTML = `<span class="restored-msg-row">${UI_ICONS.historyRestore}<span></span></span>`;
+            bubble.querySelector('.restored-msg-row > span').textContent = text;
         } else {
             const pre = document.createElement("pre");
             pre.style.whiteSpace = "pre-wrap";
@@ -4285,8 +4432,8 @@ class TokenTooltip {
                                     Animated Monster GIF
                                 </span>
                                 <div style="display: flex; align-items: center; gap: 6px;">
-                                    <button id="sprite-reload-btn" type="button" title="Refresh sprite (bypass cache)" style="background: transparent; border: 1px solid var(--tooltipDivider, rgba(255,255,255,0.15)); color: var(--searchCounterColor, #9aa0a6); cursor: pointer; padding: 1px 5px; font-size: 11px; border-radius: 4px; line-height: 1.2; transition: all 0.15s ease;">
-                                        ↻
+                                    <button id="sprite-reload-btn" type="button" title="Refresh sprite (bypass cache)" style="background: transparent; border: 1px solid var(--tooltipDivider, rgba(255,255,255,0.15)); color: var(--searchCounterColor, #9aa0a6); cursor: pointer; padding: 2px 5px; font-size: 11px; border-radius: 4px; line-height: 1.2; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center;">
+                                        ${UI_ICONS.refresh}
                                     </button>
                                     <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder};">
                                         Monster
@@ -4306,8 +4453,8 @@ class TokenTooltip {
                                     ` : ''}
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 6px;">
-                                    <button id="sprite-reload-btn" type="button" title="Refresh sprite (bypass cache)" style="background: transparent; border: 1px solid var(--tooltipDivider, rgba(255,255,255,0.15)); color: var(--searchCounterColor, #9aa0a6); cursor: pointer; padding: 1px 5px; font-size: 11px; border-radius: 4px; line-height: 1.2; transition: all 0.15s ease;">
-                                        ↻
+                                    <button id="sprite-reload-btn" type="button" title="Refresh sprite (bypass cache)" style="background: transparent; border: 1px solid var(--tooltipDivider, rgba(255,255,255,0.15)); color: var(--searchCounterColor, #9aa0a6); cursor: pointer; padding: 2px 5px; font-size: 11px; border-radius: 4px; line-height: 1.2; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center;">
+                                        ${UI_ICONS.refresh}
                                     </button>
                                     <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder}; display: inline-flex; align-items: center; gap: 4px;">
                                         NPC ID
@@ -4327,8 +4474,8 @@ class TokenTooltip {
                                     ` : ''}
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 6px;">
-                                    <button id="sprite-reload-btn" type="button" title="Refresh sprite (bypass cache)" style="background: transparent; border: 1px solid var(--tooltipDivider, rgba(255,255,255,0.15)); color: var(--searchCounterColor, #9aa0a6); cursor: pointer; padding: 1px 5px; font-size: 11px; border-radius: 4px; line-height: 1.2; transition: all 0.15s ease;">
-                                        ↻
+                                    <button id="sprite-reload-btn" type="button" title="Refresh sprite (bypass cache)" style="background: transparent; border: 1px solid var(--tooltipDivider, rgba(255,255,255,0.15)); color: var(--searchCounterColor, #9aa0a6); cursor: pointer; padding: 2px 5px; font-size: 11px; border-radius: 4px; line-height: 1.2; transition: all 0.15s ease; display: inline-flex; align-items: center; justify-content: center;">
+                                        ${UI_ICONS.refresh}
                                     </button>
                                     <span style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 7px; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; border: 1px solid ${badgeBorder}; display: inline-flex; align-items: center; gap: 4px;">
                                         ${typeLabel}
@@ -4349,7 +4496,7 @@ class TokenTooltip {
                                         (Custom ID or temporarily unavailable)
                                     </div>
                                     <button id="sprite-error-retry-btn" type="button" style="background: rgba(255,255,255,0.08); border: 1px solid var(--tooltipDivider, #555); color: var(--tooltipHeaderColor, #38bdf8); font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin: 0 auto;">
-                                        <span>↻</span> Retry Refresh
+                                        ${UI_ICONS.refresh} Retry Refresh
                                     </button>
                                 </div>
                             </div>
@@ -4609,7 +4756,7 @@ class TokenTooltip {
                     const html = `
                         <div class="mojibake-tooltip-card">
                             <div class="mojibake-tooltip-header">
-                                <span>🌐 RO Mojibake / Korean Translation</span>
+                                <span style="display: inline-flex; align-items: center; gap: 6px;">${UI_ICONS.globe} RO Mojibake / Korean Translation</span>
                             </div>
                             <div class="mojibake-tooltip-body">
                                 <div style="margin-bottom: 4px;">
@@ -4666,84 +4813,7 @@ class TokenTooltip {
 
 // Set theme on load
 if (currentTheme) {
-    if (currentTheme === "ace/theme/github_light_default") {
-        // Apply light mode (but theme is already set, just need to set variables)
-        // Need to simulate switching to light mode or just setting properties
-        const root = document.documentElement;
-        root.style.setProperty('--tabBarBg', '#d8ccc6');
-        root.style.setProperty('--toolbarBg', '#f8f1ef');
-        root.style.setProperty('--textColor', '#333');
-        root.style.setProperty('--activeTabColor', '#000');
-        root.style.setProperty('--tabCloseColor', '#777');
-        root.style.setProperty('--darkmodeColor', '#d9d9d9');
-        root.style.setProperty('--tooltipBg', '#fff');
-        root.style.setProperty('--tooltipColor', '#333');
-        root.style.setProperty('--tooltipBorder', '#ccc');
-        root.style.setProperty('--tooltipHeaderColor', '#0056b3');
-        root.style.setProperty('--tooltipDivider', '#eee');
-        root.style.setProperty('--diffAddedBg', '#e6ffec');
-        root.style.setProperty('--diffAddedColor', '#155724');
-        root.style.setProperty('--diffAddedHighlightBg', '#68ffa0');
-        root.style.setProperty('--diffRemovedBg', '#ffebe9');
-        root.style.setProperty('--diffRemovedColor', '#721c24');
-        root.style.setProperty('--diffRemovedHighlightBg', '#ffc5c2');
-        root.style.setProperty('--scrollbarTrack', '#f1f1f1');
-        root.style.setProperty('--scrollbarThumb', '#888');
-        root.style.setProperty('--scrollbarThumbHover', '#555');
-        root.style.setProperty('--btnBg', '#e9ecef');
-        root.style.setProperty('--btnText', '#333');
-        root.style.setProperty('--closeBtnColor', '#777');
-        
-        // rAthena Syntax Highlighting for Light Mode
-        root.style.setProperty('--syntaxString', '#032f62');
-        root.style.setProperty('--syntaxComment', '#6a737d');
-        root.style.setProperty('--syntaxNumber', '#005cc5');
-        root.style.setProperty('--syntaxKeyword', '#d73a49');
-        root.style.setProperty('--syntaxFunction', '#6f42c1');
-        root.style.setProperty('--syntaxVariable', '#e36209');
-        root.style.setProperty('--syntaxConstant', '#b07d00');
-        root.style.setProperty('--sidebarResizerBg', '#d0c4bd');
-        root.style.setProperty('--sidebarResizerBorder', 'rgba(0, 0, 0, 0.12)');
-        root.style.setProperty('--sidebarResizerHoverBg', '#3b82f6');
-    } else {
-        // Already dark mode (monokai)
-        const root = document.documentElement;
-        root.style.setProperty('--tabBarBg', '#2e2e2e');
-        root.style.setProperty('--toolbarBg', '#3e3e3e');
-        root.style.setProperty('--textColor', '#ddd');
-        root.style.setProperty('--activeTabColor', '#fff');
-        root.style.setProperty('--tabCloseColor', '#bbb');
-        root.style.setProperty('--darkmodeColor', '#686868');
-        root.style.setProperty('--tooltipBg', '#1e1e1e');
-        root.style.setProperty('--tooltipColor', '#d4d4d4');
-        root.style.setProperty('--tooltipBorder', '#454545');
-        root.style.setProperty('--tooltipHeaderColor', '#66d9ef');
-        root.style.setProperty('--tooltipDivider', '#444');
-        root.style.setProperty('--diffAddedBg', '#1e3a1e');
-        root.style.setProperty('--diffAddedColor', '#a3d9a3');
-        root.style.setProperty('--diffAddedHighlightBg', 'rgba(46, 160, 67, 0.5)');
-        root.style.setProperty('--diffRemovedBg', '#4a1e1e');
-        root.style.setProperty('--diffRemovedColor', '#e6a3a3');
-        root.style.setProperty('--diffRemovedHighlightBg', '#7a3232');
-        root.style.setProperty('--scrollbarTrack', '#252525');
-        root.style.setProperty('--scrollbarThumb', '#666');
-        root.style.setProperty('--scrollbarThumbHover', '#555');
-        root.style.setProperty('--btnBg', '#444');
-        root.style.setProperty('--btnText', '#fff');
-        root.style.setProperty('--closeBtnColor', '#bbb');
-        
-        // rAthena Syntax Highlighting for Dark Mode
-        root.style.setProperty('--syntaxString', '#e6db74');
-        root.style.setProperty('--syntaxComment', '#75715e');
-        root.style.setProperty('--syntaxNumber', '#ae81ff');
-        root.style.setProperty('--syntaxKeyword', '#f92672');
-        root.style.setProperty('--syntaxFunction', '#66d9ef');
-        root.style.setProperty('--syntaxVariable', '#a6e22e');
-        root.style.setProperty('--syntaxConstant', '#fd971f');
-        root.style.setProperty('--sidebarResizerBg', '#252525');
-        root.style.setProperty('--sidebarResizerBorder', 'rgba(255, 255, 255, 0.08)');
-        root.style.setProperty('--sidebarResizerHoverBg', '#3b82f6');
-    }
+    applyUiTheme(uiTheme, false);
 }
 parseRathenaDocs();
 parseNewTooltipDocs();
@@ -5566,7 +5636,7 @@ const tabManager = {
                 const closeIcon = btn.querySelector(".tab-close");
                 if (closeIcon) {
                     const isDirty = tab.isDirty();
-                    closeIcon.textContent = isDirty ? '●' : '✖';
+                    closeIcon.innerHTML = isDirty ? UI_ICONS.tabDirty : UI_ICONS.tabClose;
                     closeIcon.classList.toggle('dirty', isDirty);
                 }
                 
@@ -5631,16 +5701,16 @@ const tabManager = {
         btn.title = tab.relativePath || tab.name;
         
         const isDirty = tab.isDirty();
-        btn.innerHTML = `<span class="tab-title">${tab.name}</span><span class="tab-close">${isDirty ? '●' : '✖'}</span>`;
+        btn.innerHTML = `<span class="tab-title">${tab.name}</span><span class="tab-close">${isDirty ? UI_ICONS.tabDirty : UI_ICONS.tabClose}</span>`;
         
         const closeIcon = btn.querySelector(".tab-close");
         if(isDirty) closeIcon.classList.add('dirty');
         
         closeIcon.onmouseover = () => {
-            if (tab.isDirty()) closeIcon.textContent = '✖';
+            if (tab.isDirty()) closeIcon.innerHTML = UI_ICONS.tabClose;
         };
         closeIcon.onmouseout = () => {
-            if (tab.isDirty()) closeIcon.textContent = '●';
+            if (tab.isDirty()) closeIcon.innerHTML = UI_ICONS.tabDirty;
         };
 
         btn.onclick = () => this.switchTab(tab.id);
@@ -6515,11 +6585,11 @@ class FolderTreeManager {
 
             const arrow = document.createElement("span");
             arrow.className = "tree-arrow";
-            arrow.textContent = "▶";
+            arrow.innerHTML = UI_ICONS.chevronRight;
 
             const icon = document.createElement("span");
             icon.className = "tree-icon";
-            icon.textContent = "📁";
+            icon.innerHTML = UI_ICONS.folderClosed;
 
             const label = document.createElement("span");
             label.className = "tree-label";
@@ -6795,13 +6865,13 @@ class FolderTreeManager {
         if (lower.endsWith(".hpp") || lower.endsWith(".h") || lower.endsWith(".inl") || lower.endsWith(".inc") || lower.endsWith(".h++")) {
             return violetCppSvg;
         }
-        if (lower.endsWith(".txt")) return "📜";
-        if (lower.endsWith(".conf")) return "⚙️";
-        if (lower.endsWith(".yml") || lower.endsWith(".yaml")) return "📋";
-        if (lower.endsWith(".lua")) return "🌙";
-        if (lower.endsWith(".json")) return "🟡";
-        if (lower.endsWith(".md")) return "📝";
-        return "📄";
+        if (lower.endsWith(".txt")) return UI_ICONS.fileTxt;
+        if (lower.endsWith(".conf")) return UI_ICONS.fileConf;
+        if (lower.endsWith(".yml") || lower.endsWith(".yaml")) return UI_ICONS.fileYaml;
+        if (lower.endsWith(".lua")) return UI_ICONS.fileLua;
+        if (lower.endsWith(".json")) return UI_ICONS.fileJson;
+        if (lower.endsWith(".md")) return UI_ICONS.fileMd;
+        return UI_ICONS.fileDefault;
     }
 
     async toggleFolderNode(regItem) {
@@ -6809,9 +6879,9 @@ class FolderTreeManager {
         regItem.isExpanded = !regItem.isExpanded;
         
         if (regItem.isExpanded) {
-            regItem.arrowElem.textContent = "▼";
+            regItem.arrowElem.innerHTML = UI_ICONS.chevronRight;
             regItem.arrowElem.classList.add("expanded");
-            regItem.iconElem.textContent = "📂";
+            regItem.iconElem.innerHTML = UI_ICONS.folderOpen;
             regItem.childrenElem.classList.add("expanded");
             regItem.childrenElem.style.display = "block";
 
@@ -6820,9 +6890,9 @@ class FolderTreeManager {
                 regItem.childrenLoaded = true;
             }
         } else {
-            regItem.arrowElem.textContent = "▶";
+            regItem.arrowElem.innerHTML = UI_ICONS.chevronRight;
             regItem.arrowElem.classList.remove("expanded");
-            regItem.iconElem.textContent = "📁";
+            regItem.iconElem.innerHTML = UI_ICONS.folderClosed;
             regItem.childrenElem.classList.remove("expanded");
             regItem.childrenElem.style.display = "none";
         }
@@ -7216,7 +7286,7 @@ class FolderTreeManager {
 
         const icon = document.createElement("span");
         icon.className = "tree-icon";
-        icon.textContent = type === 'folder' ? '📁' : '📄';
+        icon.innerHTML = type === 'folder' ? UI_ICONS.folderClosed : UI_ICONS.fileDefault;
 
         const input = document.createElement("input");
         input.type = "text";
@@ -8297,10 +8367,10 @@ class FolderTreeManager {
                             const arrow = folderNode.querySelector(".tree-arrow");
                             const icon = folderNode.querySelector(".tree-icon");
                             if (arrow) {
-                                arrow.textContent = "▼";
+                                arrow.innerHTML = UI_ICONS.chevronRight;
                                 arrow.classList.add("expanded");
                             }
-                            if (icon) icon.textContent = "📂";
+                            if (icon) icon.innerHTML = UI_ICONS.folderOpen;
                         }
                     }
                 }
@@ -8380,10 +8450,10 @@ class FolderTreeManager {
             if (regItem.isDirectory) {
                 regItem.isExpanded = false;
                 if (regItem.arrowElem) {
-                    regItem.arrowElem.textContent = "▶";
+                    regItem.arrowElem.innerHTML = UI_ICONS.chevronRight;
                     regItem.arrowElem.classList.remove("expanded");
                 }
-                if (regItem.iconElem) regItem.iconElem.textContent = "📁";
+                if (regItem.iconElem) regItem.iconElem.innerHTML = UI_ICONS.folderClosed;
                 if (regItem.childrenElem) {
                     regItem.childrenElem.classList.remove("expanded");
                     regItem.childrenElem.style.display = "none";
@@ -8395,11 +8465,11 @@ class FolderTreeManager {
             el.style.display = "none";
         });
         document.querySelectorAll(".tree-arrow:not(.empty)").forEach(el => {
-            el.textContent = "▶";
+            el.innerHTML = UI_ICONS.chevronRight;
             el.classList.remove("expanded");
         });
         document.querySelectorAll(".tree-folder .tree-icon").forEach(el => {
-            el.textContent = "📁";
+            el.innerHTML = UI_ICONS.folderClosed;
         });
     }
 

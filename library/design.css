@@ -2229,4 +2229,106 @@ html[data-theme="light"] .tree-item-cut {
   outline-offset: 1px;
 }
 
+/* Settings: Select theme row (Legacy compatibility) */
+.setting-theme-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#selectUiTheme {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid #c5c5c5;
+  background: #ffffff;
+  color: #222222;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* SVG Icon alignment & contrast compatibility for Legacy theme */
+.ui-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.ui-icon-warning {
+  color: #d97706;
+}
+
+.ui-icon-accent {
+  color: #2563eb;
+}
+
+.ui-icon-folder {
+  color: #e2a832;
+}
+
+.heading-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-with-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #222222;
+}
+
+.restored-msg-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#toolbar button {
+  color: var(--textColor);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#toolbar button[onclick="openApiModal()"] {
+  color: #222222;
+  font-size: 14px;
+}
+
+.dropdown-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-search-icon,
+.sidebar-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clear-chat-btn {
+  color: #374151;
+}
+
+.status-bar-encoding {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+
+
 
