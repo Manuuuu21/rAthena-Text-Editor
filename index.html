@@ -9,7 +9,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="library/rte-icon.png" type="image/x-icon">
-  <link rel="stylesheet" href="library/design.css">
+  <link id="legacyThemeStylesheet" rel="stylesheet" href="library/design.css">
+  <link id="newThemeStylesheet" rel="stylesheet" href="library/style.css">
+  <script>
+    (function () {
+      try {
+        var savedUiTheme = localStorage.getItem('uiTheme') === 'legacy' ? 'legacy' : 'new';
+        document.documentElement.setAttribute('data-ui-theme', savedUiTheme);
+        var legacyLink = document.getElementById('legacyThemeStylesheet');
+        var newLink = document.getElementById('newThemeStylesheet');
+        if (legacyLink) legacyLink.disabled = (savedUiTheme !== 'legacy');
+        if (newLink) newLink.disabled = (savedUiTheme !== 'new');
+      } catch (e) {}
+    })();
+  </script>
   <meta name="description" content="A powerful rAthena script and source text editor with syntax highlighting, diff comparison, and workspace folder management.">
   <meta property="og:title" content="Remix V2 Remix: rathena text editor">
   <meta property="og:description" content="A powerful rAthena script and source text editor with syntax highlighting, diff comparison, and workspace folder management.">
@@ -20,7 +33,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2>Settings</h2>
-        <button class="close-btn" onclick="closeModal()">✖</button>
+        <button class="close-btn" onclick="closeModal()" aria-label="Close settings"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <hr/>
       <p><label><input type="checkbox" id="toggleMinimap"> Enable Minimap</label></p>
@@ -30,6 +43,15 @@
       <p><label><input type="checkbox" id="toggleHideChatBot"> Hide chatbot container</label></p>
       <p><label><input type="checkbox" id="toggleAutoSave"> Autosave in 1.5 seconds</label></p>
       <p><label><input type="checkbox" id="toggleTreeDoubleClick"> Double click to open the file</label></p>
+      <p class="setting-theme-row">
+        <label for="selectUiTheme">
+          <span>Select theme</span>
+          <select id="selectUiTheme">
+            <option value="legacy">Legacy</option>
+            <option value="new">New theme</option>
+          </select>
+        </label>
+      </p>
     </div>
   </div>
 
@@ -38,7 +60,7 @@
     <section class="modal history-modal" role="dialog" aria-modal="true" aria-labelledby="historyTitle" aria-describedby="historyFileName">
       <div class="modal-header">
         <h2 id="historyTitle">View History</h2>
-        <button type="button" class="close-btn" id="historyCloseBtn" aria-label="Close history">✖</button>
+        <button type="button" class="close-btn" id="historyCloseBtn" aria-label="Close history"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <p id="historyFileName" class="history-file-name"></p>
       <div id="historyList" class="history-list"></div>
@@ -53,7 +75,7 @@
         <div style="display:flex; align-items:center;">
           <span id="diffTimestamp" style="font-size: 12px; margin-right: 10px; color: #aaaaaa;"></span>
           <button class="restore-button" style="font-size: 14px; margin-right: 10px; padding: 5px 15px;" onclick="restoreFromDiff()">Restore code</button>
-          <button class="close-btn" onclick="closeDiffModal()">✖</button>
+          <button class="close-btn" onclick="closeDiffModal()" aria-label="Close diff"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
       <div class="diff-split-container">
@@ -68,7 +90,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2>Confirm Clear</h2>
-        <button class="close-btn" onclick="closeClearChatModal()">✖</button>
+        <button class="close-btn" onclick="closeClearChatModal()" aria-label="Close"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <hr/>
       <div style="padding: 15px 0;">
@@ -86,7 +108,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2 id="closeTabConfirmHeader">Unsaved Changes</h2>
-        <button class="close-btn" onclick="closeCloseTabConfirmModal()">✖</button>
+        <button class="close-btn" onclick="closeCloseTabConfirmModal()" aria-label="Close"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <hr/>
       <div style="padding: 15px 0;">
@@ -104,8 +126,8 @@
   <div class="modal-overlay" id="externalConflictModal" style="display: none;">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="externalConflictHeader">⚠️ External File Change Detected</h2>
-        <button class="close-btn" onclick="closeExternalConflictModal()">✖</button>
+        <h2 id="externalConflictHeader" class="heading-with-icon"><svg class="ui-icon ui-icon-warning" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>External File Change Detected</span></h2>
+        <button class="close-btn" onclick="closeExternalConflictModal()" aria-label="Close"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <hr/>
       <div style="padding: 15px 0;">
@@ -127,7 +149,7 @@
     <div class="modal">
       <div class="modal-header">
         <h2 id="deleteItemHeader">Confirm Delete</h2>
-        <button class="close-btn" onclick="if (typeof folderTreeManager !== 'undefined') folderTreeManager.closeDeleteModal()">✖</button>
+        <button class="close-btn" onclick="if (typeof folderTreeManager !== 'undefined') folderTreeManager.closeDeleteModal()" aria-label="Close"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <hr/>
       <div style="padding: 15px 0;">
@@ -143,7 +165,7 @@
   <dialog id="fileInfoDialog" class="modal file-info-modal" aria-labelledby="fileInfoTitle" aria-describedby="fileInfoName">
     <div class="modal-header">
       <h2 id="fileInfoTitle">Info</h2>
-      <button id="fileInfoClose" class="close-btn" type="button" aria-label="Close info">✖</button>
+      <button id="fileInfoClose" class="close-btn" type="button" aria-label="Close info"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <p id="fileInfoName" class="file-info-name"></p>
     <dl class="file-info-details">
@@ -165,8 +187,8 @@
   <div class="modal-overlay" id="mojibakeModal" style="display: none;">
     <div class="modal" style="max-width: 680px; width: 92%;">
       <div class="modal-header">
-        <h2>🌐 RO Mojibake & Character Encoding</h2>
-        <button class="close-btn" onclick="closeMojibakeModal()">✖</button>
+        <h2 class="heading-with-icon"><svg class="ui-icon ui-icon-accent" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>RO Mojibake & Character Encoding</span></h2>
+        <button class="close-btn" onclick="closeMojibakeModal()" aria-label="Close"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <hr/>
       <div style="padding: 12px 0;">
@@ -187,9 +209,9 @@
           </div>
           <div style="font-size: 12px; opacity: 0.8; margin-bottom: 8px;">Reopen active file from disk using a different encoding:</div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="mojibake-btn" onclick="if (tabManager.activeTab) tabManager.activeTab.reloadWithEncoding('windows-1252')">📄 Windows-1252 (Mojibake)</button>
-            <button class="mojibake-btn" onclick="if (tabManager.activeTab) tabManager.activeTab.reloadWithEncoding('euc-kr')">🇰🇷 EUC-KR (Korean Hangul)</button>
-            <button class="mojibake-btn" onclick="if (tabManager.activeTab) tabManager.activeTab.reloadWithEncoding('utf-8')">🌐 UTF-8</button>
+            <button class="mojibake-btn btn-with-icon" onclick="if (tabManager.activeTab) tabManager.activeTab.reloadWithEncoding('windows-1252')"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Windows-1252 (Mojibake)</span></button>
+            <button class="mojibake-btn btn-with-icon" onclick="if (tabManager.activeTab) tabManager.activeTab.reloadWithEncoding('euc-kr')"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg><span>EUC-KR (Korean Hangul)</span></button>
+            <button class="mojibake-btn btn-with-icon" onclick="if (tabManager.activeTab) tabManager.activeTab.reloadWithEncoding('utf-8')"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>UTF-8</span></button>
           </div>
         </div>
 
@@ -200,11 +222,17 @@
             Convert Mojibake into readable Korean Hangul, or convert Korean Hangul back into RO client Mojibake. (Supports Undo with Ctrl+Z)
           </p>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="mojibake-action-btn primary" onclick="if (tabManager.activeTab) tabManager.activeTab.convertContentMojibakeToKorean()">
-              ⇄ Convert Mojibake ➔ Korean (Hangul)
+            <button class="mojibake-action-btn primary btn-with-icon" onclick="if (tabManager.activeTab) tabManager.activeTab.convertContentMojibakeToKorean()">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+              <span>Convert Mojibake</span>
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span>Korean (Hangul)</span>
             </button>
-            <button class="mojibake-action-btn secondary" onclick="if (tabManager.activeTab) tabManager.activeTab.convertContentKoreanToMojibake()">
-              ⇄ Convert Korean ➔ Mojibake (Win-1252)
+            <button class="mojibake-action-btn secondary btn-with-icon" onclick="if (tabManager.activeTab) tabManager.activeTab.convertContentKoreanToMojibake()">
+              <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+              <span>Convert Korean</span>
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span>Mojibake (Win-1252)</span>
             </button>
           </div>
         </div>
@@ -235,19 +263,19 @@
     <div class="sidebar-inner" id="sidebarInner">
       <div class="sidebar-header">
         <div class="sidebar-title" id="sidebarTitle">
-          <span class="sidebar-title-icon">📁</span>
+          <span class="sidebar-title-icon"><svg class="ui-icon ui-icon-folder" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span>
           <span class="sidebar-title-text" id="sidebarFolderName">EXPLORER</span>
         </div>
         <div class="sidebar-header-actions">
-          <button class="sidebar-action-btn" id="sidebarCollapseBtn" title="Collapse all folders">⌸</button>
-          <button class="sidebar-action-btn close-btn" id="sidebarCloseBtn" title="Close folder workspace">✖</button>
+          <button class="sidebar-action-btn" id="sidebarCollapseBtn" title="Collapse all folders" aria-label="Collapse all folders"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/><line x1="11" y1="14" x2="17" y2="14"/></svg></button>
+          <button class="sidebar-action-btn close-btn" id="sidebarCloseBtn" title="Close folder workspace" aria-label="Close folder workspace"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
       <div class="sidebar-search-container" id="sidebarSearchContainer">
         <div class="sidebar-search-box">
-          <span class="sidebar-search-icon">🔍</span>
+          <span class="sidebar-search-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
           <input type="text" id="sidebarSearchInput" placeholder="Search files or contents..." aria-label="Search filenames and saved text file contents" title="Search filenames and saved text file contents in the open folder" autocomplete="off" spellcheck="false" />
-          <button id="sidebarSearchClear" class="sidebar-search-clear" style="display: none;" title="Clear search">✕</button>
+          <button id="sidebarSearchClear" class="sidebar-search-clear" style="display: none;" title="Clear search" aria-label="Clear search"><svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
         <div id="sidebarSearchDropdown" class="sidebar-search-dropdown" style="display: none;"></div>
       </div>
@@ -261,43 +289,43 @@
   <div id="mainArea">
     <div id="tabBar">
       <div id="tabsContainer"></div>
-      <button id="addTabBtn" onclick="tabManager.addTab()">+</button>
+      <button id="addTabBtn" onclick="tabManager.addTab()" title="New Tab" aria-label="New Tab"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
     </div>
     <div id="toolbar">
       <div class="open-dropdown-container" id="openDropdownContainer">
-        <button title="Open (New Tab, Open File, Open Folder)" id="openBtn" class="toolbar-dropdown-btn">📂 <span class="dropdown-arrow">▾</span></button>
+        <button title="Open (New Tab, Open File, Open Folder)" id="openBtn" class="toolbar-dropdown-btn" aria-label="Open"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg><span class="dropdown-arrow"><svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span></button>
         <div class="open-dropdown-menu" id="openMenu" style="display: none;">
           <div class="open-dropdown-item" id="menuItemNewTab">
-            <span class="dropdown-item-icon">➕</span>
+            <span class="dropdown-item-icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span>
             <span class="dropdown-item-text">New Tab</span>
             <span class="dropdown-item-shortcut">Ctrl+Alt+N</span>
           </div>
           <div class="open-dropdown-item" id="menuItemOpenFile">
-            <span class="dropdown-item-icon">📄</span>
+            <span class="dropdown-item-icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
             <span class="dropdown-item-text">Open File...</span>
             <span class="dropdown-item-shortcut">Ctrl+O</span>
           </div>
           <div class="open-dropdown-item" id="menuItemOpenFolder">
-            <span class="dropdown-item-icon">📁</span>
+            <span class="dropdown-item-icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span>
             <span class="dropdown-item-text">Open Folder...</span>
           </div>
           <div class="open-dropdown-divider" id="menuFolderDivider" style="display: none;"></div>
           <div class="open-dropdown-item" id="menuItemToggleSidebar" style="display: none;">
-            <span class="dropdown-item-icon">🗂️</span>
+            <span class="dropdown-item-icon"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg></span>
             <span class="dropdown-item-text" id="menuToggleSidebarText">Toggle Folder Tree</span>
           </div>
         </div>
       </div>
-      <button title="Save" id="saveBtn" onclick="tabManager.activeTab.saveToFile()">💾</button>
-      <button title="Download this content" onclick="tabManager.activeTab.downloadEditorContent()">📥</button>
-      <button title="Previous Code" id="previousCodeBtn" onclick="tabManager.activeTab.previousCode()">⏪</button>
-      <button title="Next Code" id="nextCodeBtn" onclick="tabManager.activeTab.nextCode()">⏩</button>
-      <button title="Toggle Darkmode and Lightmode" onclick="toggleTheme()">🌓</button>
-      <button type="button" id="viewHistoryBtn" title="View History" aria-label="View History" aria-haspopup="dialog" aria-controls="historyModal" onclick="historyModal.open()">🕘</button>
-      <button title="Settings" onclick="openModal()">⚙️</button>
-      <div style="margin-left: auto; display: flex; gap: 5px;">
-        <button style="background:silver;" title="Put your API key here" onclick="openApiModal()">API Key</button>
-        <button title="Chat Bot" onclick="toggleDisplayChatBotContainer()">🤖</button>
+      <button title="Save" id="saveBtn" aria-label="Save" onclick="tabManager.activeTab.saveToFile()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+      <button title="Download this content" aria-label="Download this content" onclick="tabManager.activeTab.downloadEditorContent()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+      <button title="Previous Code" id="previousCodeBtn" aria-label="Previous Code" onclick="tabManager.activeTab.previousCode()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg></button>
+      <button title="Next Code" id="nextCodeBtn" aria-label="Next Code" onclick="tabManager.activeTab.nextCode()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg></button>
+      <button title="Toggle Darkmode and Lightmode" aria-label="Toggle Darkmode and Lightmode" onclick="toggleTheme()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button>
+      <button type="button" id="viewHistoryBtn" title="View History" aria-label="View History" aria-haspopup="dialog" aria-controls="historyModal" onclick="historyModal.open()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></button>
+      <button title="Settings" aria-label="Settings" onclick="openModal()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <div style="margin-left: auto; display: flex; gap: 5px; align-items: center;">
+        <button class="btn-with-icon" style="background:silver;" title="Put your API key here" onclick="openApiModal()"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>API Key</span></button>
+        <button title="Chat Bot" aria-label="Chat Bot" onclick="toggleDisplayChatBotContainer()"><svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></button>
       </div>
     </div>
     <div id="tabContentArea">
@@ -309,7 +337,7 @@
 
 <div class="modal-api-overlay" id="modalApi">
   <div class="modal-api-box">
-    <button class="modal-api-close" onclick="closeApiModal()">✖</button>
+    <button class="modal-api-close" onclick="closeApiModal()" aria-label="Close"><svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <div class="modal-api-header">
       Put Your API Key here.
     </div>
@@ -323,59 +351,59 @@
 
   <!-- Right-click Menu -->
 <div id="contextMenu" style="position:absolute; display:none; background:white; border:1px solid #ccc; z-index:1000; padding: 6px 6px 10px;border-radius:20px;">
-  <div id="explainThis" style="padding:5px; cursor:pointer;">🧠 Explain the highlighted code</div>
-  <div id="askAI" style="padding:5px; cursor:pointer;">💬 Ask AI</div>
+  <div id="explainThis" class="context-menu-item" style="padding:5px; cursor:pointer;"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg><span>Explain the highlighted code</span></div>
+  <div id="askAI" class="context-menu-item" style="padding:5px; cursor:pointer;"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Ask AI</span></div>
 </div>
 <!-- Ask AI Form -->
 <div id="askAIForm" style="position:absolute; display:none; background:white; border:1px solid #ccc; padding:5px; z-index:1000; border-radius:6px; box-shadow: 0 4px 8px rgba(0,0,0,0.15);">
   <form autocomplete="off" id="askAIFormElement" style="display: flex; align-items: center; gap: 5px; margin: 0;">
     <input type="text" id="askAIInput" placeholder="Ask about highlighted code"
       style="width: 200px; padding: 9px 8px; border: 1px solid #ccc; border-radius: 4px;" />
-    <button type="submit" id="askAISubmit"
-      style="padding: 6px 10px; border: none; background: #007bff; color: white; border-radius: 4px; cursor: pointer;">➜</button>
+    <button type="submit" id="askAISubmit" aria-label="Submit question"
+      style="padding: 6px 10px; border: none; background: #007bff; color: white; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
   </form>
 </div>
 
 <!-- Folder & File Tree Context Menu -->
 <div id="treeContextMenu" class="tree-context-menu" style="display: none;">
   <div class="tree-menu-item" id="treeMenuNewFile" data-action="new-file">
-    <span class="tree-menu-icon">📄</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span>
     <span class="tree-menu-label">New File</span>
   </div>
   <div class="tree-menu-item" id="treeMenuNewFolder" data-action="new-folder">
-    <span class="tree-menu-icon">📁</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg></span>
     <span class="tree-menu-label">New Folder</span>
   </div>
   <div class="tree-menu-divider" id="treeMenuDivider1"></div>
   <div class="tree-menu-item" id="treeMenuCut" data-action="cut">
-    <span class="tree-menu-icon">✂️</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span>
     <span class="tree-menu-label">Cut</span>
     <span class="tree-menu-shortcut">Ctrl+X</span>
   </div>
   <div class="tree-menu-item" id="treeMenuCopy" data-action="copy">
-    <span class="tree-menu-icon">📋</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
     <span class="tree-menu-label">Copy</span>
     <span class="tree-menu-shortcut">Ctrl+C</span>
   </div>
   <div class="tree-menu-item" id="treeMenuPaste" data-action="paste">
-    <span class="tree-menu-icon">📥</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H9a1 1 0 0 0-1 1v2c0 .6.4 1 1 1h6c.6 0 1-.4 1-1V3c0-.6-.4-1-1-1Z"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2M16 4h2a2 2 0 0 1 2 2v2"/><path d="M11 14h10"/><path d="m17 10 4 4-4 4"/></svg></span>
     <span class="tree-menu-label">Paste</span>
     <span class="tree-menu-shortcut">Ctrl+V</span>
   </div>
   <div class="tree-menu-divider" id="treeMenuDivider2"></div>
   <div class="tree-menu-item" id="treeMenuRename" data-action="rename">
-    <span class="tree-menu-icon">✏️</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>
     <span class="tree-menu-label">Rename</span>
     <span class="tree-menu-shortcut">F2</span>
   </div>
   <div class="tree-menu-item danger" id="treeMenuDelete" data-action="delete">
-    <span class="tree-menu-icon">🗑️</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></span>
     <span class="tree-menu-label">Delete</span>
     <span class="tree-menu-shortcut">Del</span>
   </div>
   <div class="tree-menu-divider" id="treeMenuInfoDivider"></div>
   <div class="tree-menu-item" id="treeMenuInfo" data-action="info">
-    <span class="tree-menu-icon">ⓘ</span>
+    <span class="tree-menu-icon"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
     <span class="tree-menu-label">Info</span>
   </div>
 </div>
